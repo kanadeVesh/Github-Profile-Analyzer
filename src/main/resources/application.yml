@@ -1,0 +1,79 @@
+server:
+  port: 8080
+  servlet:
+    context-path: /github-analyzer   # WAR context path - matches WAR file name
+
+spring:
+  application:
+    name: github-profile-analyzer
+
+  # Jackson
+  jackson:
+    default-property-inclusion: non_null
+#    serialization:
+#      write-dates-as-timestamps: false
+    deserialization:
+      fail-on-unknown-properties: false
+
+  # MVC - allow your frontend to handle unknown paths
+#  mvc:
+#    throw-exception-if-no-handler-found: true
+
+  web:
+    resources:
+      add-mappings: false   # Disable static resource mapping - frontend handles its own routing
+
+  # Cache
+  cache:
+    type: caffeine
+    caffeine:
+      spec: maximumSize=500,expireAfterWrite=300s
+
+# GitHub API
+github:
+  api:
+    base-url: https://api.github.com
+    token: ${GITHUB_TOKEN:}
+  webclient:
+    connect-timeout: 5000
+    read-timeout: 10000
+    max-retries: 2
+    retry-delay-ms: 500
+
+# Scoring
+scoring:
+  weights:
+    repos: 25
+    stars: 30
+    followers: 25
+    activity: 20
+  thresholds:
+    beginner-max: 35
+    intermediate-max: 65
+
+# Swagger
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui
+  # Allow Swagger to work behind context path
+  use-management-port: false
+
+# Actuator
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always
+
+# Logging
+logging:
+  level:
+    com.analyzer.github: DEBUG
+    org.springframework.web.reactive: INFO
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
